@@ -1,0 +1,61 @@
+1. Use Apriori algorithm on groceries dataset to find which items are brought together.
+ Use minimum support =0.25
+
+import pandas as pd
+from mlxtend.preprocessing import TransactionEncoder
+from mlxtend.frequent_patterns import apriori, association_rules
+
+transactions = [
+    ['milk', 'bread', 'butter'],
+    ['milk', 'bread', 'eggs'],
+    ['milk', 'bread', 'butter', 'eggs'],
+    ['bread', 'butter'],
+    ['milk', 'butter'],
+    ['milk', 'bread', 'butter'],
+    ['bread', 'eggs'],
+    ['milk', 'bread']
+]
+
+te = TransactionEncoder()
+te_array = te.fit(transactions).transform(transactions)
+df = pd.DataFrame(te_array, columns=te.columns_)
+
+frequent_itemsets = apriori(df, min_support=0.25, use_colnames=True)
+print(frequent_itemsets)
+
+rules = association_rules(frequent_itemsets, metric="confidence", min_threshold=0.5)
+print(rules[['antecedents', 'consequents', 'support', 'confidence', 'lift']])
+
+
+2. Write a Python program to prepare Scatter Plot for Iris Dataset. Convert Categorical
+values in numeric format for a dataset.
+
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import LabelEncoder
+
+iris = load_iris()
+df = pd.DataFrame(data=iris.data, columns=iris.feature_names)
+df['species'] = pd.Categorical.from_codes(iris.target, iris.target_names)
+
+le = LabelEncoder()
+df['species_numeric'] = le.fit_transform(df['species'])
+print(df[['species', 'species_numeric']].drop_duplicates())
+
+plt.figure(figsize=(8, 5))
+scatter = plt.scatter(
+    df['sepal length (cm)'],
+    df['sepal width (cm)'],
+    c=df['species_numeric'],
+    cmap='viridis',
+    edgecolors='k',
+    s=70
+)
+plt.title('Iris Dataset: Sepal Length vs Sepal Width')
+plt.xlabel('Sepal Length (cm)')
+plt.ylabel('Sepal Width (cm)')
+plt.colorbar(scatter, ticks=[0, 1, 2], label='Species (0: Setosa, 1: Versicolor, 2: Virginica)')
+plt.grid(True, linestyle='--', alpha=0.6)
+plt.show()
+
