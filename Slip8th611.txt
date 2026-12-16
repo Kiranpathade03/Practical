@@ -1,0 +1,253 @@
+Q.1) Create a simple Angular application that fetches data from an API using HttpClient.
+Implement an Observable to fetch data from an API endpoint
+
+// app.config.ts
+import { ApplicationConfig } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideHttpClient()]
+};
+
+// data.service.ts
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface Post {
+  id: number;
+  title: string;
+  body: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class DataService {
+  private apiUrl = 'https://jsonplaceholder.typicode.com/posts';
+
+  constructor(private http: HttpClient) {}
+
+  getPosts(): Observable<Post[]> {
+    return this.http.get<Post[]>(this.apiUrl);
+  }
+}
+
+// app.component.ts
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { DataService, Post } from './data.service';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
+    <h2>API Posts List</h2>
+    <ul>
+      <li *ngFor="let post of posts">
+        <strong>{{ post.id }}. {{ post.title }}</strong>
+        <p>{{ post.body }}</p>
+      </li>
+    </ul>
+  `
+})
+export class AppComponent implements OnInit {
+  posts: Post[] = [];
+
+  constructor(private dataService: DataService) {}
+
+  ngOnInit(): void {
+    this.dataService.getPosts().subscribe({
+      next: (data) => {
+        this.posts = data.slice(0, 10);
+      },
+      error: (err) => {
+        console.error('Error fetching posts:', err);
+      }
+    });
+  }
+}
+
+ Q.2) Develop an Express.js application that defines routes for Create, Update operations
+on a resource (Employee).
+
+  // server.js
+const express = require('express');
+const app = express();
+const PORT = 3000;
+
+app.use(express.json());
+
+let employees = [
+  { id: 1, name: 'Rahul Sharma', department: 'IT', salary: 65000 },
+  { id: 2, name: 'Priya Patel', department: 'HR', salary: 55000 }
+];
+
+// Read all employees (helper route to verify changes)
+app.get('/api/employees', (req, res) => {
+  res.status(200).json(employees);
+});
+
+// CREATE operation - POST /api/employees
+app.post('/api/employees', (req, res) => {
+  const { name, department, salary } = req.body;
+
+  if (!name || !department || !salary) {
+    return res.status(400).json({ message: 'Name, department, and salary are required' });
+  }
+
+  const newEmployee = {
+    id: employees.length > 0 ? employees[employees.length - 1].id + 1 : 1,
+    name,
+    department,
+    salary
+  };
+
+  employees.push(newEmployee);
+  res.status(201).json({
+    message: 'Employee created successfully',
+    employee: newEmployee
+  });
+});
+
+// UPDATE operation - PUT /api/employees/:id
+app.put('/api/employees/:id', (req, res) => {
+  const empId = parseInt(req.params.id);
+  const employee = employees.find(emp => emp.id === empId);
+
+  if (!employee) {
+    return res.status(404).json({ message: 'Employee not found' });
+  }
+
+  const { name, department, salary } = req.body;
+  if (name !== undefined) employee.name = name;
+  if (department !== undefined) employee.department = department;
+  if (salary !== undefined) employee.salary = salary;
+
+  res.status(200).json({
+    message: 'Employee updated successfully',
+    employee
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});
+
+
+
+Q.1) Fetch the details using ng-repeat in AngularJS
+
+<!DOCTYPE html>
+<html lang="en" ng-app="studentApp">
+<head>
+  <meta charset="UTF-8">
+  <title>AngularJS ng-repeat Example</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; }
+    table { border-collapse: collapse; width: 70%; margin-top: 15px; }
+    th, td { border: 1px solid #333; padding: 10px; text-align: left; }
+    th { background-color: #f2f2f2; }
+  </style>
+</head>
+<body ng-controller="StudentController">
+
+  <h2>Student Details</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Roll No</th>
+        <th>Name</th>
+        <th>Course</th>
+        <th>City</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="student in students">
+        <td>{{ student.rollNo }}</td>
+        <td>{{ student.name }}</td>
+        <td>{{ student.course }}</td>
+        <td>{{ student.city }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <script>
+    var app = angular.module('studentApp', []);
+
+    app.controller('StudentController', function($scope) {
+      $scope.students = [
+        { rollNo: 101, name: 'Aarav Kulkarni', course: 'M.Sc. CS', city: 'Pune' },
+        { rollNo: 102, name: 'Sneha Deshmukh', course: 'M.Sc. CS', city: 'Mumbai' },
+        { rollNo: 103, name: 'Rohan Joshi', course: 'M.Sc. CS', city: 'Nashik' },
+        { rollNo: 104, name: 'Priya Patil', course: 'M.Sc. CS', city: 'Satara' }
+      ];
+    });
+  </script>
+
+</body>
+</html>
+
+
+
+Q.2) Express.js application to include middleware for parsing request bodies (e.g.,
+JSON, form data) and validating input data.
+
+// server.js
+const express = require('express');
+const app = express();
+const PORT = 3000;
+
+// Middleware for parsing JSON and URL-encoded form data
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Custom validation middleware
+function validateUserInput(req, res, next) {
+  const { name, email, age } = req.body;
+  const errors = [];
+
+  if (!name || typeof name !== 'string' || name.trim().length < 2) {
+    errors.push('Name is required and must be at least 2 characters long.');
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email || !emailRegex.test(email)) {
+    errors.push('A valid email address is required.');
+  }
+
+  if (age === undefined || isNaN(age) || Number(age) < 18) {
+    errors.push('Age is required and must be a number 18 or older.');
+  }
+
+  if (errors.length > 0) {
+    return res.status(400).json({
+      success: false,
+      errors
+    });
+  }
+
+  next();
+}
+
+// Route using body parsing and validation middleware
+app.post('/api/register', validateUserInput, (req, res) => {
+  const { name, email, age } = req.body;
+
+  res.status(201).json({
+    success: true,
+    message: 'User registered successfully',
+    data: {
+      name: name.trim(),
+      email,
+      age: Number(age)
+    }
+  });
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
